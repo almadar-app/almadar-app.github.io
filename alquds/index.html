@@ -80,6 +80,8 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 #bioOv h2{margin:10px 0 6px;font:700 22px "Reem Kufi",sans-serif;color:#f3dca4}#bioOv p{margin:0 0 10px;font-size:14.5px;line-height:1.7}#bioOv .er{color:#ffb4a8;min-height:1em;font-size:13px}
 #bioOv button{display:block;width:100%;margin-top:8px;padding:12px;border-radius:14px;font:700 15px inherit;font-family:inherit;cursor:pointer}#bioOv .pr{border:0;color:#062a2c;background:linear-gradient(180deg,#f8e6b4,#d9b25f)}#bioOv .sc{border:1px solid rgba(243,220,164,.45);background:transparent;color:#f6efdd}
 #bioOv button:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>#a2hs{position:fixed;z-index:2147482000;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 14px;border-radius:18px;background:#0b3f40;color:#f6efdd;border:1px solid rgba(217,178,95,.6);box-shadow:0 18px 40px -16px rgba(0,0,0,.6);font:500 14px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl}
+#a2hs b{color:#f3dca4;font-weight:700}#a2hs span{grid-column:1}#a2hs button{grid-row:1/3;grid-column:2;align-self:start;border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:10px;font-size:16px}</style>
 </head>
 <body>
 <div id="ld" role="status" aria-live="polite"><div class="bg" aria-hidden="true"><svg width="100%" height="100%" style="inset:0" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs>
@@ -128,6 +130,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector
 const rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},wr=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ub=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+let LG=(function(){const m=/[#&]k=([A-Za-z0-9]{8})(?:&r=([stp]))?(?:&i=([\w-]{1,40}))?/.exec(location.hash||'');if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return{k:m[1].toUpperCase(),r:m[2]||'s',i:m[3]||''}})();
 let avail=null;const bioAv=async()=>{if(avail!==null)return avail;try{avail=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){avail=false}return avail};
 const has=v=>!!(v.d&&(v.d['tk-a']||v.d['tk-t']||v.d['tk-fam']));
 let ov=null;function sheet(html){close();ov=document.createElement('div');ov.id='bioOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.innerHTML='<div class="bx">'+html+'</div>';document.body.append(ov);const b=ov.querySelector('button');b&&b.focus();return ov}
@@ -145,11 +148,17 @@ async function enroll(src,o,label){if(!await bioAv()){src.postMessage({madar:1,m
   const x=sheet(FP+'<h2>تفعيل الدخول بالبصمة أو الوجه</h2><p>بعد التفعيل لن يفتح أحد حسابك على هذا الجهاز إلا ببصمتك أو بصمة وجهك. لا تُرسل البصمة لأي جهة، فهي تبقى في جهازك.</p><p class="er" role="alert"></p><button class="pr" id="bG">تفعيل الآن</button><button class="sc" id="bC">ليس الآن</button>');
   x.querySelector('#bG').onclick=go;x.querySelector('#bC').onclick=()=>{close();src.postMessage({madar:1,m:'bio',on:false,err:'أُلغي التفعيل'},o)}}
 addEventListener('message',async e=>{if(!OK(e.origin)||!e.data||!e.data.madar)return;const m=e.data,src=e.source,o=e.origin,v=rd();
-  if(m.m==='get'){src.postMessage({madar:1,m:'state',has:has(v),bio:!!v.bio,bioAv:await bioAv()},o);if(!m.quiet&&has(v))unlock(src,o);return}
+  if(m.m==='get'){const lg=LG;if(lg&&!m.quiet)LG=null;src.postMessage({madar:1,m:'state',has:has(v),bio:!!v.bio,bioAv:await bioAv(),lg:m.quiet?null:lg},o);if(!m.quiet&&has(v))unlock(src,o);return}
   if(m.m==='put'){const d={};Object.keys(m.d||{}).slice(0,8).forEach(k=>{if(/^(tk-a|tk-t|tk-r|tk-fam|lrole)$/.test(k))d[k]=String(m.d[k]).slice(0,4000)});v.d=d;wr(v);return}
   if(m.m==='bioOn'){enroll(src,o,m.label);return}
   if(m.m==='bioOff'){delete v.bio;wr(v);return}});
 })();
+
+/* تلميح الآيفون: إضافة «مدار» إلى الشاشة الرئيسية — مرة واحدة */
+(function(){try{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),sa=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  if(!ios||sa||localStorage.getItem('a2hs'))return;setTimeout(()=>{const b=document.createElement('div');b.id='a2hs';b.setAttribute('role','note');
+    b.innerHTML='<b>📲 أسهل دخول على الآيفون</b><span>اضغط زر المشاركة <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> ثم «إضافة إلى الشاشة الرئيسية». بعدها يُفتح «مدار» بلمسة ويبقى دخولك محفوظًا، ويمكنك الدخول بالوجه.</span><button aria-label="إغلاق">✕</button>';
+    document.body.append(b);b.querySelector('button').onclick=()=>{b.remove();try{localStorage.setItem('a2hs','1')}catch(e){}}},6000)}catch(e){}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
