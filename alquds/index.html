@@ -75,6 +75,11 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 #ld .priv b{font-weight:700}
 #ld .cr{font:500 12.5px/1.9 var(--fb)}
 </style>
+<style>#bioOv{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(4,26,27,.72);backdrop-filter:blur(6px);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl}
+#bioOv .bx{width:min(380px,100%);text-align:center;padding:26px 22px 18px;border-radius:24px;color:#f6efdd;background:radial-gradient(120% 140% at 85% 0%,#145457 0%,#0b3f40 45%,#062a2c 100%);border:1px solid rgba(217,178,95,.5);box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+#bioOv h2{margin:10px 0 6px;font:700 22px "Reem Kufi",sans-serif;color:#f3dca4}#bioOv p{margin:0 0 10px;font-size:14.5px;line-height:1.7}#bioOv .er{color:#ffb4a8;min-height:1em;font-size:13px}
+#bioOv button{display:block;width:100%;margin-top:8px;padding:12px;border-radius:14px;font:700 15px inherit;font-family:inherit;cursor:pointer}#bioOv .pr{border:0;color:#062a2c;background:linear-gradient(180deg,#f8e6b4,#d9b25f)}#bioOv .sc{border:1px solid rgba(243,220,164,.45);background:transparent;color:#f6efdd}
+#bioOv button:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <div id="ld" role="status" aria-live="polite"><div class="bg" aria-hidden="true"><svg width="100%" height="100%" style="inset:0" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs>
@@ -116,6 +121,35 @@ w.style.transform=`translate(-50%,-50%) translate(${X.toFixed(1)}px,${Y.toFixed(
 window.__ldPlace=place;if(matchMedia('(prefers-reduced-motion: reduce)').matches){place(Math.PI/2);return}
 const t0=performance.now();const f=now=>{if(!document.getElementById('ld'))return;place(Math.PI/2+((now-t0)/P)*2*Math.PI);requestAnimationFrame(f)};requestAnimationFrame(f)})();
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#ld svg').forEach(s=>s.pauseAnimations&&s.pauseAnimations());
+
+/* ===== خزنة الدخول: حفظ الدخول على هذا الجهاز + القفل بالبصمة أو الوجه =====
+   الرموز تُحفظ هنا (في صفحة «مدار» نفسها) وتُسلَّم لإطار البرنامج فقط، ولا تُرسل لأي جهة أخرى. */
+(function(){const K='madarVault',OK=o=>/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o);
+const rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},wr=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ub=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+let avail=null;const bioAv=async()=>{if(avail!==null)return avail;try{avail=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){avail=false}return avail};
+const has=v=>!!(v.d&&(v.d['tk-a']||v.d['tk-t']||v.d['tk-fam']));
+let ov=null;function sheet(html){close();ov=document.createElement('div');ov.id='bioOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.innerHTML='<div class="bx">'+html+'</div>';document.body.append(ov);const b=ov.querySelector('button');b&&b.focus();return ov}
+function close(){ov&&ov.remove();ov=null}
+const FP='<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#f3dca4" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7.5 4.6A9 9 0 0 1 21 12.5"/><path d="M3 12a9 9 0 0 1 2-5.6"/><path d="M6.5 19.5A9 9 0 0 1 6 12a6 6 0 0 1 12 0v1"/><path d="M9.5 21a12 12 0 0 1-.5-9 3 3 0 0 1 6 0c0 3-.5 5.5-1.5 8"/><path d="M12 12c0 3.5-.4 6.6-1.3 9"/><path d="M18 16.5c-.2 1.3-.6 2.6-1 3.7"/></svg>';
+async function unlock(src,o){const v=rd();if(!v.bio){src.postMessage({madar:1,m:'tok',d:v.d||null},o);return}
+  const go=async(auto)=>{try{await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub(v.bio.id)}],userVerification:'required',timeout:60000}});close();src.postMessage({madar:1,m:'tok',d:rd().d||null},o)}
+    catch(e){if(auto===true)return;const m=ov&&ov.querySelector('.er');m&&(m.textContent='لم يتم التحقق. حاول مرة أخرى أو ادخل برمزك.')}};
+  const x=sheet(FP+'<h2>الدخول إلى «مدار»</h2><p>تحقّق بالبصمة أو بصمة الوجه للدخول إلى حسابك.</p><p class="er" role="alert"></p><button class="pr" id="bG">التحقق والدخول</button><button class="sc" id="bC">الدخول برمزي بدلًا من ذلك</button>');
+  x.querySelector('#bG').onclick=()=>go(false);x.querySelector('#bC').onclick=()=>{close();src.postMessage({madar:1,m:'tok',d:null},o)};go(true)}
+async function enroll(src,o,label){if(!await bioAv()){src.postMessage({madar:1,m:'bio',on:false,err:'جهازك لا يدعم البصمة أو الوجه.'},o);return}
+  const go=async()=>{try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'مدار',id:location.hostname},user:{id:rnd(16),name:'madar-'+Date.now(),displayName:String(label||'مستخدم مدار').slice(0,60)},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+      const v=rd();v.bio={id:b64(c.rawId),at:Date.now()};wr(v);close();src.postMessage({madar:1,m:'bio',on:true},o)}
+    catch(e){const m=ov&&ov.querySelector('.er');m&&(m.textContent='لم يكتمل التفعيل. حاول مرة أخرى.')}};
+  const x=sheet(FP+'<h2>تفعيل الدخول بالبصمة أو الوجه</h2><p>بعد التفعيل لن يفتح أحد حسابك على هذا الجهاز إلا ببصمتك أو بصمة وجهك. لا تُرسل البصمة لأي جهة، فهي تبقى في جهازك.</p><p class="er" role="alert"></p><button class="pr" id="bG">تفعيل الآن</button><button class="sc" id="bC">ليس الآن</button>');
+  x.querySelector('#bG').onclick=go;x.querySelector('#bC').onclick=()=>{close();src.postMessage({madar:1,m:'bio',on:false,err:'أُلغي التفعيل'},o)}}
+addEventListener('message',async e=>{if(!OK(e.origin)||!e.data||!e.data.madar)return;const m=e.data,src=e.source,o=e.origin,v=rd();
+  if(m.m==='get'){src.postMessage({madar:1,m:'state',has:has(v),bio:!!v.bio,bioAv:await bioAv()},o);if(!m.quiet&&has(v))unlock(src,o);return}
+  if(m.m==='put'){const d={};Object.keys(m.d||{}).slice(0,8).forEach(k=>{if(/^(tk-a|tk-t|tk-r|tk-fam|lrole)$/.test(k))d[k]=String(m.d[k]).slice(0,4000)});v.d=d;wr(v);return}
+  if(m.m==='bioOn'){enroll(src,o,m.label);return}
+  if(m.m==='bioOff'){delete v.bio;wr(v);return}});
+})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
