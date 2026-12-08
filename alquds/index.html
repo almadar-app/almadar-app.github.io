@@ -28,6 +28,12 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 #ld .bar i{display:block;width:40%;height:100%;border-radius:9px;background:#c9a35c;animation:ldm 1.2s ease-in-out infinite}
 @keyframes ldm{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
 #ld .wait{font-size:13px;color:#b9cfcc}
+#ld .steps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:520px;margin-top:10px}#ld .st{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#d9e6e4;background:rgba(255,255,255,.06);border:1px solid rgba(231,207,152,.22);border-radius:99px;padding:4px 12px 4px 10px;transition:opacity .3s}
+#ld .st i{width:17px;height:17px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#fff}
+#ld .st.w{opacity:.45}#ld .st.w i{border:2px solid rgba(255,255,255,.4)}#ld .st.n i{border:2px solid #e7cf98;border-top-color:transparent;animation:ldsp .8s linear infinite}#ld .st.d i{background:#1fa86b}#ld .st.d i:after{content:"✓"}
+@keyframes ldsp{to{transform:rotate(360deg)}}#ld .wait button{margin-inline-start:6px;background:#c9a35c;color:#0b3b3a;border:0;border-radius:9px;padding:4px 12px;font:inherit;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion: reduce){#ld .st.n i{animation:none}}
+
 #ld .bot{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px}
 #ld .priv{display:flex;gap:10px;align-items:flex-start;text-align:start;background:rgba(255,255,255,.06);border:1px solid rgba(231,207,152,.28);border-radius:14px;padding:10px 14px;font-size:12.5px;line-height:1.8;color:#e4ecea}
 #ld .priv svg{flex:none;margin-top:3px}
@@ -103,7 +109,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 <h1 class="t3" data-t="مدار">مدار</h1>
 <div class="tag">مدرستك في مدار واحد</div>
 <div class="bar" aria-hidden="true"><i></i></div>
-<div class="wait">جارٍ التحميل…</div>
+<div class="steps" id="ldS"><div class="st n" data-s="net"><i></i><span>تأمين الاتصال</span></div><div class="st w" data-s="auth"><i></i><span>التحقق من دخولك</span></div><div class="st w" data-s="ready"><i></i><span>تجهيز صفحتك</span></div></div><div class="wait" id="ldW" hidden></div>
 </div>
 <div class="bot">
 <div class="priv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e7cf98" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"></path><path d="M9 12l2 2 4-4"></path></svg><span><b>خصوصيتك محفوظة:</b> الاتصال مشفّر، وبيانات الطلاب وأولياء الأمور والمنسوبين سرية، لا يطّلع عليها إلا المخوّل بحسب صلاحيته. يُمنع تصوير البيانات أو نشرها أو تداولها خارج أغراض المدرسة، وأي استخدام مخالف يعرّض صاحبه للمساءلة النظامية والقانونية.</span></div>
@@ -114,7 +120,16 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 <script>
 const APP_URL='https://script.google.com/macros/s/AKfycbymmQfPNGLWKPnrUe0wgovEI9cUEjeVPFs3q4ngPzPlRqKvylwW3SGgM-YIaxSIGN5nfQ/exec';
 const f=document.getElementById('app');
-f.addEventListener('load',()=>{const l=document.getElementById('ld');l.style.opacity=0;setTimeout(()=>l.remove(),400)});
+/* شاشة واحدة: تبقى شاشة البداية حتى يرسل «مدار» إشارة «جاهز» */
+const LD={t0:Date.now(),loaded:false,done:false};
+function ldStep(k,txt){const S=document.getElementById('ldS');if(!S)return;const order=['net','auth','ready'],i=order.indexOf(k);
+  S.querySelectorAll('.st').forEach(x=>{const j=order.indexOf(x.dataset.s);x.className='st '+(j<=i?'d':j===i+1?'n':'w')});if(txt){const x=S.querySelector('[data-s="'+k+'"] span');x&&(x.textContent=txt)}}
+function ldHide(){if(LD.done)return;LD.done=true;ldStep('ready');const l=document.getElementById('ld');if(!l)return;setTimeout(()=>{l.style.opacity=0;setTimeout(()=>l.remove(),400)},220)}
+f.addEventListener('load',()=>{LD.loaded=true;ldStep('net');setTimeout(()=>{if(!LD.done)ldHide()},25000)});
+addEventListener('message',e=>{if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.data||!e.data.madar)return;const m=e.data;
+  if(m.m==='stage'){ldStep('auth',m.n?'التحقق من دخولك — أهلًا '+String(m.n).slice(0,40):'التحقق من دخولك')}
+  if(m.m==='ready')ldHide()});
+setTimeout(()=>{if(LD.loaded||LD.done)return;const w=document.getElementById('ldW');if(!w)return;w.hidden=false;w.innerHTML='الاتصال بطيء… <button type="button" id="ldR">إعادة المحاولة</button>';document.getElementById('ldR').onclick=()=>location.reload()},12000);
 f.src=APP_URL+location.search;
 /*3d*/
 (function(){const s=document.querySelector('#ld .stage');if(!s)return;const w=s.querySelector('.ow'),RX=172,RY=80,TL=-9*Math.PI/180,P=9000;
