@@ -120,13 +120,21 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 <script>
 const APP_URL='https://script.google.com/macros/s/AKfycbymmQfPNGLWKPnrUe0wgovEI9cUEjeVPFs3q4ngPzPlRqKvylwW3SGgM-YIaxSIGN5nfQ/exec';
 const f=document.getElementById('app');
+/* حارس الرسائل: لا تُقبل رسالة إلا من إطار «مدار» نفسه أو إطار بداخله، ومن أصل واحد يُثبَّت عند أول رسالة،
+   ولا يُقبل شيء إذا فُتحت هذه الصفحة داخل إطار موقع آخر. صفحات Apps Script الأخرى على googleusercontent.com تُرفض. */
+let APP_ORIGIN=null;
+function fromApp(e){try{
+  if(window.self!==window.top)return false;
+  if(!e||!e.data||!e.data.madar||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return false;
+  let s=e.source,ok=false;for(let i=0;s&&i<8;i++){if(s===f.contentWindow){ok=true;break}const p=s.parent;if(!p||p===s)break;s=p}
+  if(!ok)return false;if(APP_ORIGIN===null)APP_ORIGIN=e.origin;return e.origin===APP_ORIGIN}catch(x){return false}}
 /* شاشة واحدة: تبقى شاشة البداية حتى يرسل «مدار» إشارة «جاهز» */
 const LD={t0:Date.now(),loaded:false,done:false};
 function ldStep(k,txt){const S=document.getElementById('ldS');if(!S)return;const order=['net','auth','ready'],i=order.indexOf(k);
   S.querySelectorAll('.st').forEach(x=>{const j=order.indexOf(x.dataset.s);x.className='st '+(j<=i?'d':j===i+1?'n':'w')});if(txt){const x=S.querySelector('[data-s="'+k+'"] span');x&&(x.textContent=txt)}}
 function ldHide(){if(LD.done)return;LD.done=true;ldStep('ready');const l=document.getElementById('ld');if(!l)return;setTimeout(()=>{l.style.opacity=0;setTimeout(()=>l.remove(),400)},220)}
 f.addEventListener('load',()=>{LD.loaded=true;ldStep('net');setTimeout(()=>{if(!LD.done)ldHide()},25000)});
-addEventListener('message',e=>{if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!e.data||!e.data.madar)return;const m=e.data;
+addEventListener('message',e=>{if(!fromApp(e))return;const m=e.data;
   if(m.m==='stage'){ldStep('auth',m.n?'التحقق من دخولك — أهلًا '+String(m.n).slice(0,40):'التحقق من دخولك')}
   if(m.m==='ready')ldHide()});
 setTimeout(()=>{if(LD.loaded||LD.done)return;const w=document.getElementById('ldW');if(!w)return;w.hidden=false;w.innerHTML='الاتصال بطيء… <button type="button" id="ldR">إعادة المحاولة</button>';document.getElementById('ldR').onclick=()=>location.reload()},12000);
@@ -141,7 +149,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector
 
 /* ===== خزنة الدخول: حفظ الدخول على هذا الجهاز + القفل بالبصمة أو الوجه =====
    الرموز تُحفظ هنا (في صفحة «مدار» نفسها) وتُسلَّم لإطار البرنامج فقط، ولا تُرسل لأي جهة أخرى. */
-(function(){const K='madarVault',OK=o=>/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o);
+(function(){const K='madarVault';
 const rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},wr=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ub=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -162,7 +170,7 @@ async function enroll(src,o,label){if(!await bioAv()){src.postMessage({madar:1,m
     catch(e){const m=ov&&ov.querySelector('.er');m&&(m.textContent='لم يكتمل التفعيل. حاول مرة أخرى.')}};
   const x=sheet(FP+'<h2>تفعيل الدخول بالبصمة أو الوجه</h2><p>بعد التفعيل لن يفتح أحد حسابك على هذا الجهاز إلا ببصمتك أو بصمة وجهك. لا تُرسل البصمة لأي جهة، فهي تبقى في جهازك.</p><p class="er" role="alert"></p><button class="pr" id="bG">تفعيل الآن</button><button class="sc" id="bC">ليس الآن</button>');
   x.querySelector('#bG').onclick=go;x.querySelector('#bC').onclick=()=>{close();src.postMessage({madar:1,m:'bio',on:false,err:'أُلغي التفعيل'},o)}}
-addEventListener('message',async e=>{if(!OK(e.origin)||!e.data||!e.data.madar)return;const m=e.data,src=e.source,o=e.origin,v=rd();
+addEventListener('message',async e=>{if(!fromApp(e))return;const m=e.data,src=e.source,o=e.origin,v=rd();
   if(m.m==='get'){const lg=LG;if(lg&&!m.quiet)LG=null;src.postMessage({madar:1,m:'state',has:has(v),bio:!!v.bio,bioAv:await bioAv(),lg:m.quiet?null:lg},o);if(!m.quiet&&has(v))unlock(src,o);return}
   if(m.m==='put'){const d={};Object.keys(m.d||{}).slice(0,8).forEach(k=>{if(/^(tk-a|tk-t|tk-r|tk-fam|lrole)$/.test(k))d[k]=String(m.d[k]).slice(0,4000)});v.d=d;wr(v);return}
   if(m.m==='bioOn'){enroll(src,o,m.label);return}
