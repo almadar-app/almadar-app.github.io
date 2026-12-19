@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>ربط واتساب المدرسة — شبكة مدار</title>
+<!-- صفحة ربط واتساب المدرسة بشبكة «مدار»: تفتح نافذة Meta الرسمية (Embedded Signup) ليسجّل مدير المدرسة رقمها،
+     ثم تعيد معرّفَي الحساب والرقم (ليسا سرًّا) إلى نافذة «مدار» التي فتحتها، و«مدار» يرسلهما موقّعين إلى لوحة الشبكة.
+     لا تحمل الصفحة أي مفتاح ولا تتصل بأي خادم غير Meta. تُنشر في almadar-app.github.io/control/wa.html
+     (ويُضاف النطاق almadar-app.github.io إلى «النطاقات المسموح بها» في تطبيق Meta). -->
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a2f2b;color:#f7f3ea;font-family:Tajawal,Tahoma,Arial,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+main{max-width:420px;width:100%}h1{font-size:22px;margin:12px 0 6px}p{line-height:1.8;color:#cfe0dc}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;background:#c9a24a;color:#12302c;padding:14px 22px;font-size:18px;cursor:pointer;margin-top:10px}
+button[disabled]{opacity:.6}.num{direction:ltr;display:inline-block;background:#12403a;border-radius:10px;padding:4px 12px;font-size:20px;letter-spacing:1px;color:#fff}
+ol{text-align:right;line-height:2;color:#cfe0dc;padding-inline-start:22px}.err{color:#ffb4a6}.ok{color:#a9e6c3}
+</style>
+</head>
+<body>
+<main>
+<svg width="56" height="56" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="17" fill="none" stroke="#d4af5a" stroke-width="2.5"/><circle cx="23" cy="23" r="9" fill="#f7f3ea"/><circle cx="38" cy="15" r="4" fill="#d4af5a"/></svg>
+<h1>ربط واتساب المدرسة</h1>
+<p id="m">جارٍ التحضير…</p>
+<div id="how" hidden>
+<p>الرقم: <span class="num" id="num"></span></p>
+<ol><li>اضغط الزر وسجّل الدخول بحساب فيسبوك.</li><li>اكتب اسم المدرسة، واختر «إضافة رقم جديد» واكتب الرقم أعلاه.</li><li>أدخل الرمز الذي يصل للرقم (رسالة أو مكالمة صوتية للرقم الثابت).</li></ol>
+</div>
+<button id="go" hidden>متابعة إلى Meta</button>
+</main>
+<script>
+(function(){
+  var P=new URLSearchParams(location.hash.slice(1));try{history.replaceState(null,'',location.pathname)}catch(e){}
+  var A=P.get('a')||'',C=P.get('c')||'',S=P.get('s')||'',N=P.get('n')||'',PH=P.get('p')||'';
+  var m=document.getElementById('m'),go=document.getElementById('go'),got=null,sent=false;
+  function say(t,cls){m.textContent=t;m.className=cls||''}
+  if(!/^\d{5,20}$/.test(A)||!/^\d{5,20}$/.test(C)||!/^[A-Za-z0-9_-]{4,64}$/.test(S)||!/^[0-9a-f]{16}$/.test(N)||!/^\d{9,15}$/.test(PH)){say('افتح هذه الصفحة من زر «ربط واتساب المدرسة» في «مدار».','err');return}
+  if(!window.opener){say('افتح هذه الصفحة من زر «ربط واتساب المدرسة» في «مدار» (لا تنسخ الرابط).','err');return}
+  document.getElementById('num').textContent='+'+PH;document.getElementById('how').hidden=false;
+  function back(){if(sent||!got)return;sent=true;
+    try{window.opener.postMessage({madarWa:1,n:N,waba:got.waba,pid:got.pid},'*')}catch(e){}
+    say('تم ✓ عُد إلى «مدار» — يكمل الربط تلقائيًا خلال دقائق.','ok');go.hidden=true;setTimeout(function(){try{window.close()}catch(e){}},2500)}
+  /* نتيجة نافذة Meta: تصل برسالة من facebook.com (WA_EMBEDDED_SIGNUP) */
+  window.addEventListener('message',function(ev){
+    if(!/^https:\/\/([a-z]+\.)?facebook\.com$/.test(ev.origin))return;var d=null;try{d=typeof ev.data==='string'?JSON.parse(ev.data):ev.data}catch(e){return}
+    if(!d||d.type!=='WA_EMBEDDED_SIGNUP')return;var x=d.data||{};
+    if(/^FINISH/.test(d.event||'')){var w=String(x.waba_id||((x.messaging_account_ids||[])[0])||''),p=String(x.phone_number_id||'');
+      if(/^\d{5,25}$/.test(w)&&/^\d{5,25}$/.test(p)){got={waba:w,pid:p};back()}else say('اكتمل التسجيل بلا رقم هاتف. أعد المحاولة واختر رقم المدرسة.','err')}
+    else if(d.event==='CANCEL')say('أُغلقت نافذة Meta قبل الإكمال'+(x.current_step?' ('+String(x.current_step).slice(0,40)+')':'')+'. اضغط الزر للمحاولة مرة أخرى.','err');
+    else if(d.event==='ERROR')say('خطأ من Meta: '+String(x.error_message||'').slice(0,160),'err')});
+  window.fbAsyncInit=function(){try{FB.init({appId:A,autoLogAppEvents:true,xfbml:false,version:'v21.0'})}catch(e){say('تعذّر تحميل نافذة Meta.','err');return}
+    say('جاهز. اضغط الزر وأكمل الخطوات الثلاث:');go.hidden=false};
+  go.onclick=function(){go.disabled=true;setTimeout(function(){go.disabled=false},4000);
+    FB.login(function(){setTimeout(function(){if(!got&&!sent)say('لم تكتمل الخطوات بعد. اضغط الزر للمحاولة مرة أخرى.','err')},1500)},
+      {config_id:C,response_type:'code',override_default_response_type:true,extras:{setup:{solutionID:S},featureType:'',sessionInfoVersion:'3'}})};
+  var s=document.createElement('script');s.async=true;s.defer=true;s.crossOrigin='anonymous';s.src='https://connect.facebook.net/ar_AR/sdk.js';
+  s.onerror=function(){say('تعذّر الاتصال بـ Meta. تحقق من الإنترنت ثم أعد فتح الصفحة.','err')};document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
