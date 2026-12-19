@@ -25,19 +25,20 @@ ol{text-align:right;line-height:2;color:#cfe0dc;padding-inline-start:22px}.err{c
 <p id="m">جارٍ التحضير…</p>
 <div id="how" hidden>
 <p>الرقم: <span class="num" id="num"></span></p>
-<ol><li>اضغط الزر وسجّل الدخول بحساب فيسبوك.</li><li>اكتب اسم المدرسة، واختر «إضافة رقم جديد» واكتب الرقم أعلاه.</li><li>أدخل الرمز الذي يصل للرقم (رسالة أو مكالمة صوتية للرقم الثابت).</li></ol>
+<ol><li>اضغط الزر وسجّل الدخول بحساب فيسبوك.</li><li>اكتب اسم المدرسة، واختر «إضافة رقم جديد» واكتب الرقم أعلاه.</li><li id="s3">أدخل الرمز الذي يصل للرقم (رسالة أو مكالمة صوتية للرقم الثابت).</li></ol>
 </div>
 <button id="go" hidden>متابعة إلى Meta</button>
 </main>
 <script>
 (function(){
   var P=new URLSearchParams(location.hash.slice(1));try{history.replaceState(null,'',location.pathname)}catch(e){}
-  var A=P.get('a')||'',C=P.get('c')||'',S=P.get('s')||'',N=P.get('n')||'',PH=P.get('p')||'';
+  var A=P.get('a')||'',C=P.get('c')||'',S=P.get('s')||'',N=P.get('n')||'',PH=P.get('p')||'',OWN=P.get('m')==='o';
   var m=document.getElementById('m'),go=document.getElementById('go'),got=null,sent=false;
   function say(t,cls){m.textContent=t;m.className=cls||''}
   if(!/^\d{5,20}$/.test(A)||!/^\d{5,20}$/.test(C)||!/^[A-Za-z0-9_-]{4,64}$/.test(S)||!/^[0-9a-f]{16}$/.test(N)||!/^\d{9,15}$/.test(PH)){say('افتح هذه الصفحة من زر «ربط واتساب المدرسة» في «مدار».','err');return}
   if(!window.opener){say('افتح هذه الصفحة من زر «ربط واتساب المدرسة» في «مدار» (لا تنسخ الرابط).','err');return}
   document.getElementById('num').textContent='+'+PH;document.getElementById('how').hidden=false;
+  if(OWN)document.getElementById('s3').textContent='حين تطلب Meta الرمز: تكتبه المدرسة في «مدار» ويظهر لك في جدول «واتساب المدارس» باللوحة — انسخه هنا.'; /* ربط بالنيابة من لوحة الشبكة */
   function back(){if(sent||!got)return;sent=true;
     try{window.opener.postMessage({madarWa:1,n:N,waba:got.waba,pid:got.pid},'*')}catch(e){}
     say('تم ✓ عُد إلى «مدار» — يكمل الربط تلقائيًا خلال دقائق.','ok');go.hidden=true;setTimeout(function(){try{window.close()}catch(e){}},2500)}
