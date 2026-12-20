@@ -184,5 +184,37 @@ addEventListener('message',async e=>{if(!fromApp(e))return;const m=e.data,src=e.
     document.body.append(b);b.querySelector('button').onclick=()=>{b.remove();try{localStorage.setItem('a2hs','1')}catch(e){}}},6000)}catch(e){}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<style>#dictOv{position:fixed;z-index:2147483100;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:min(560px,calc(100% - 24px));padding:16px 18px 14px;border-radius:24px;background:radial-gradient(120% 140% at 100% 0%,#145c5c 0%,#0b3f40 55%,#072b2c 100%);color:#f6efdd;border:1px solid rgba(217,178,95,.55);box-shadow:0 24px 60px -18px rgba(0,0,0,.7);font:500 14px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;animation:dIn .25s ease-out}
+@keyframes dIn{from{transform:translateY(24px);opacity:0}}#dictOv .dh{display:flex;align-items:center;gap:12px}#dictOv .orb{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#c0262d;box-shadow:0 0 0 0 rgba(192,38,45,.6);animation:dPulse 1.4s infinite}#dictOv.pz .orb{background:#7a6a3a;animation:none}
+@keyframes dPulse{70%{box-shadow:0 0 0 16px rgba(192,38,45,0)}100%{box-shadow:0 0 0 0 rgba(192,38,45,0)}}#dictOv .dt b{display:block;font-size:16px;color:#f3d48a}#dictOv .dt small{opacity:.8}#dictOv .tm{margin-inline-start:auto;font:700 15px ui-monospace,monospace;color:#f3d48a}
+#dictOv canvas{display:block;width:100%;height:38px;margin:10px 0 6px}#dictOv .tx{min-height:54px;max-height:120px;overflow:auto;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:15px;line-height:1.8}#dictOv .tx i{opacity:.55;font-style:normal}
+#dictOv .db{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#dictOv button{font:700 14px "IBM Plex Sans Arabic",Tahoma,sans-serif;border-radius:12px;padding:8px 14px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f6efdd}#dictOv button.ok{background:linear-gradient(180deg,#e3c27a,#c9a04f);color:#2a1d05;border-color:#e3c27a;margin-inline-start:auto}</style>
+<script>/* 🎙️ الإملاء الصوتي: يعمل هنا في الصفحة العليا (لها إذن الميكروفون) ويُرسل النص مباشرة إلى «مدار» داخل الإطار */
+(function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let D=null;
+const send=m=>{try{D&&D.src.postMessage(Object.assign({madar:1},m),D.o)}catch(e){}};
+const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function show(){if(!D)return;const x=document.querySelector('#dictOv .tx');if(x){x.innerHTML=(D.fin||D.tmp)?esc(D.fin)+'<i>'+esc(D.tmp)+'</i>':'<i>تحدّث الآن… يظهر كلامك هنا ويُكتب في المحضر مباشرة</i>';x.scrollTop=x.scrollHeight}}
+function ui(){const ov=document.createElement('div');ov.id='dictOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','الإملاء الصوتي');
+  ov.innerHTML='<div class="dh"><div class="orb">🎙️</div><div class="dt"><b>يستمع إليك…</b><small>تحدّث بوضوح؛ تُضاف فاصلة عند كل وقفة</small></div><span class="tm">00:00</span></div><canvas width="520" height="38"></canvas><div class="tx"></div><div class="db"><button type="button" data-d="p">⏸ إيقاف مؤقت</button><button type="button" data-d="x">✕ إلغاء</button><button type="button" class="ok" data-d="ok">✓ تم — أدرج النص</button></div>';
+  document.body.appendChild(ov);ov.querySelector('[data-d=ok]').onclick=()=>stop();ov.querySelector('[data-d=x]').onclick=()=>{send({m:'dictx'});stop(true)};
+  ov.querySelector('[data-d=p]').onclick=e=>{if(!D)return;D.pz=!D.pz;ov.classList.toggle('pz',D.pz);e.target.textContent=D.pz?'▶ استئناف':'⏸ إيقاف مؤقت';ov.querySelector('.dt b').textContent=D.pz?'متوقف مؤقتًا':'يستمع إليك…';if(D.pz){try{D.r&&D.r.stop()}catch(z){}}else go()};show()}
+function bars(){if(!D||!D.an)return;const c=document.querySelector('#dictOv canvas');if(!c)return;const g=c.getContext('2d'),a=new Uint8Array(D.an.frequencyBinCount);D.an.getByteFrequencyData(a);g.clearRect(0,0,c.width,c.height);const n=40,w=c.width/n;
+  for(let i=0;i<n;i++){const v=D.pz?0.06:Math.max(.06,(a[(i*a.length/n)|0]||0)/255),h=v*c.height;g.fillStyle='rgba(243,212,138,'+(.35+v*.65)+')';g.beginPath();g.roundRect?g.roundRect(i*w+2,(c.height-h)/2,w-4,h,3):g.rect(i*w+2,(c.height-h)/2,w-4,h);g.fill()}
+  const s=((Date.now()-D.t0)/1000)|0,t=document.querySelector('#dictOv .tm');t&&(t.textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'));D.raf=requestAnimationFrame(bars)}
+function go(){if(!D||!D.on||D.pz)return;const r=new SR();r.lang=D.lang;r.continuous=true;r.interimResults=true;D.r=r;
+  r.onresult=e=>{if(D.r!==r)return;let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)D.fin+=x[0].transcript.trim()+'، ';else tmp+=x[0].transcript}D.tmp=tmp;show();send({m:'dictp',fin:D.fin,tmp:tmp})};
+  r.onerror=e=>{const E=e.error;if(E==='no-speech'||E==='aborted')return;if(E==='not-allowed'||E==='service-not-allowed'||E==='audio-capture'||E==='network'){send({m:'dicte',err:E});stop(true)}};
+  r.onend=()=>{if(D&&D.r===r){if(D.tmp){D.fin+=D.tmp.trim()+'، ';D.tmp='';show();send({m:'dictp',fin:D.fin,tmp:''})}if(D.on&&!D.pz)setTimeout(go,120)}};
+  try{r.start()}catch(e){}}
+async function start(src,o,lang){if(D)stop(true);if(!SR){src.postMessage({madar:1,m:'dicte',err:'nosr'},o);return}
+  D={src:src,o:o,lang:lang||'ar-SA',fin:'',tmp:'',on:true,pz:false,t0:Date.now()};send({m:'dicta'});
+  try{D.ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){send({m:'dicte',err:e&&e.name==='NotFoundError'?'audio-capture':'not-allowed'});stop(true);return}
+  if(!D)return;try{const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=.7;ac.createMediaStreamSource(D.ms).connect(an);D.ac=ac;D.an=an}catch(e){}
+  ui();bars();go()}
+function stop(silent){if(!D)return;const d=D;D=null;d.on=false;try{d.r&&d.r.stop()}catch(e){}try{d.ms&&d.ms.getTracks().forEach(t=>t.stop())}catch(e){}try{d.ac&&d.ac.close()}catch(e){}cancelAnimationFrame(d.raf);const ov=document.getElementById('dictOv');ov&&ov.remove();
+  if(!silent)try{d.src.postMessage({madar:1,m:'dictend',fin:(d.fin+(d.tmp?d.tmp.trim()+'، ':''))},d.o)}catch(e){}else try{d.src.postMessage({madar:1,m:'dictoff'},d.o)}catch(e){}}
+addEventListener('message',e=>{if(!fromApp(e))return;const m=e.data;if(m.m!=='dict')return;if(m.on)start(e.source,e.origin,m.lang);else stop()});
+addEventListener('keydown',e=>{if(D&&e.key==='Escape'){send({m:'dictx'});stop(true)}});
+})();</script>
 </body>
 </html>
