@@ -44,9 +44,9 @@ textarea{width:100%;min-height:90px;direction:ltr;font-family:monospace;font-siz
     $('#cp').onclick=function(){$('#code').select();try{navigator.clipboard.writeText($('#code').value)}catch(e){document.execCommand('copy')}$('#cp').textContent='نُسخ ✓'}}
   function fail(e){var t=(e&&e.name==='NotAllowedError')?'أُلغيت البصمة أو انتهت مهلتها. حاول مرة أخرى.':'تعذّرت البصمة: '+((e&&e.message)||e);say(t,true);$('#go').hidden=false;
     if(window.opener&&okO)try{window.opener.postMessage({madarGate:1,err:t},o)}catch(x){}}
-  function go(){$('#go').hidden=true;say('اتبع طلب الجهاز (البصمة أو الوجه)…');
+  function go(){$('#go').hidden=true;say('اتبع طلب الجهاز: بصمة أو وجه أو رمز PIN لهذا الجهاز — أو اختر «استخدام هاتف» وامسح رمز QR بجوالك ثم أكّد ببصمته…');
     if(mode==='create'){navigator.credentials.create({publicKey:{challenge:ub(c),rp:{name:'كنترول شبكة مدار',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'madar-owner',displayName:'مالك شبكة مدار'},
-        pubKeyCredParams:[{type:'public-key',alg:-7}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}})
+        pubKeyCredParams:[{type:'public-key',alg:-7}],authenticatorSelection:{userVerification:'required',residentKey:'preferred'},hints:['client-device','hybrid'],timeout:60000,attestation:'none'}})
       .then(function(k){var R=k.response;if(!R.getPublicKey)throw new Error('المتصفح قديم: حدّثه ثم أعد المحاولة.');done({id:k.id,pub:b64u(R.getPublicKey()),cd:b64u(R.clientDataJSON),alg:R.getPublicKeyAlgorithm()})}).catch(fail)}
     else{navigator.credentials.get({publicKey:{challenge:ub(c),rpId:location.hostname,allowCredentials:id?[{type:'public-key',id:ub(id)}]:[],userVerification:'required',timeout:60000}})
       .then(function(a){var R=a.response;done({id:a.id,ad:b64u(R.authenticatorData),cd:b64u(R.clientDataJSON),sig:b64u(R.signature)})}).catch(fail)}}
