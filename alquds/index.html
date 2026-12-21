@@ -160,10 +160,17 @@ let ov=null;function sheet(html){close();ov=document.createElement('div');ov.id=
 function close(){ov&&ov.remove();ov=null}
 const FP='<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#f3dca4" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7.5 4.6A9 9 0 0 1 21 12.5"/><path d="M3 12a9 9 0 0 1 2-5.6"/><path d="M6.5 19.5A9 9 0 0 1 6 12a6 6 0 0 1 12 0v1"/><path d="M9.5 21a12 12 0 0 1-.5-9 3 3 0 0 1 6 0c0 3-.5 5.5-1.5 8"/><path d="M12 12c0 3.5-.4 6.6-1.3 9"/><path d="M18 16.5c-.2 1.3-.6 2.6-1 3.7"/></svg>';
 async function unlock(src,o){const v=rd();if(!v.bio){src.postMessage({madar:1,m:'tok',d:v.d||null},o);return}
-  const go=async(auto)=>{try{await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub(v.bio.id)}],userVerification:'required',timeout:60000}});close();src.postMessage({madar:1,m:'tok',d:rd().d||null},o)}
-    catch(e){if(auto===true)return;const m=ov&&ov.querySelector('.er');m&&(m.textContent='لم يتم التحقق. حاول مرة أخرى أو ادخل برمزك.')}};
-  const x=sheet(FP+'<h2>الدخول إلى «مدار»</h2><p>تحقّق بالبصمة أو بصمة الوجه للدخول إلى حسابك.</p><p class="er" role="alert"></p><button class="pr" id="bG">التحقق والدخول</button><button class="sc" id="bC">الدخول برمزي بدلًا من ذلك</button>');
-  x.querySelector('#bG').onclick=()=>go(false);x.querySelector('#bC').onclick=()=>{close();src.postMessage({madar:1,m:'tok',d:null},o)};go(true)}
+  /* شاشة اختيار: البصمة أو الرقم السري. تبدأ البصمة تلقائيًا إن نجحت آخر مرة، وبعد محاولتين فاشلتين يُبرز الرقم السري */
+  const canPin=!!(v.d&&v.d['tk-t']);let fails=0;
+  const mark=ok=>{const w=rd();if(w.bio){w.bio.ok=ok;wr(w)}};
+  const pin=why=>{mark(false);close();src.postMessage({madar:1,m:'tok',d:rd().d||null,gate:1,why:why||'pin'},o)};
+  const go=async(auto)=>{const b=ov&&ov.querySelector('#bG');b&&(b.disabled=true);try{await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub(v.bio.id)}],userVerification:'required',timeout:60000}});mark(true);close();src.postMessage({madar:1,m:'tok',d:rd().d||null},o)}
+    catch(e){if(auto===true){b&&(b.disabled=false);return}fails++;mark(false);b&&(b.disabled=false);const m=ov&&ov.querySelector('.er');if(m)m.textContent=fails>=2&&canPin?'تعذّر التحقق مرتين — ادخل برقمك السري.':'لم يتم التحقق. حاول مرة أخرى'+(canPin?' أو ادخل برقمك السري.':' أو ادخل برمزك.');
+      if(fails>=2&&canPin){const p=ov&&ov.querySelector('#bP');b&&(b.className='sc');p&&(p.className='pr',p.focus())}}};
+  const x=sheet(FP+'<h2>الدخول إلى «مدار»</h2><p>اختر طريقة الدخول إلى حسابك.</p><p class="er" role="alert"></p><button class="pr" id="bG">👆 الدخول بالبصمة أو الوجه</button>'+(canPin?'<button class="sc" id="bP">🔢 الدخول برقمي السري</button>':'')+'<button class="sc" id="bC">الدخول برمزي بدلًا من ذلك</button>');
+  x.querySelector('#bG').onclick=()=>go(false);canPin&&(x.querySelector('#bP').onclick=()=>pin(fails?'fail':'pin'));x.querySelector('#bC').onclick=()=>{close();src.postMessage({madar:1,m:'tok',d:null},o)};
+  /* نجحت البصمة آخر مرة (أو أول مرة): تبدأ تلقائيًا كما كانت. تعثّرت آخر مرة: تبقى شاشة الاختيار */
+  if(v.bio.ok!==false)go(true)}
 async function enroll(src,o,label){if(!await bioAv()){src.postMessage({madar:1,m:'bio',on:false,err:'جهازك لا يدعم البصمة أو الوجه.'},o);return}
   const go=async()=>{try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'مدار',id:location.hostname},user:{id:rnd(16),name:'madar-'+Date.now(),displayName:String(label||'مستخدم مدار').slice(0,60)},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
       const v=rd();v.bio={id:b64(c.rawId),at:Date.now()};wr(v);close();src.postMessage({madar:1,m:'bio',on:true},o)}
