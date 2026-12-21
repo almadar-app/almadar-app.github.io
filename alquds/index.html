@@ -116,7 +116,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 <div class="cr">© 2026م — 1448هـ <b>«مدار»</b>. جميع الحقوق محفوظة.<br>فكرة وإشراف: <b>أ. إبراهيم الغامدي</b> — ويُمنع نسخ البرنامج أو إعادة استخدامه دون إذن، ومن يخالف ذلك يتعرّض للمساءلة القانونية.</div>
 </div>
 </div>
-<iframe id="app" title="مدار" allow="clipboard-write; clipboard-read; fullscreen; microphone" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<iframe id="app" title="مدار" allow="clipboard-write; clipboard-read; fullscreen; microphone; geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe>
 <script>
 const APP_URL='https://script.google.com/macros/s/AKfycbymmQfPNGLWKPnrUe0wgovEI9cUEjeVPFs3q4ngPzPlRqKvylwW3SGgM-YIaxSIGN5nfQ/exec';
 const f=document.getElementById('app');
@@ -216,5 +216,10 @@ function stop(silent){if(!D)return;const d=D;D=null;d.on=false;try{d.r&&d.r.stop
 addEventListener('message',e=>{if(!fromApp(e))return;const m=e.data;if(m.m!=='dict')return;if(m.on)start(e.source,e.origin,m.lang);else stop()});
 addEventListener('keydown',e=>{if(D&&e.key==='Escape'){send({m:'dictx'});stop(true)}});
 })();</script>
+<script>/* 📍 «معلمي حضوري»: قراءة الموقع هنا في الصفحة العليا لحظة الطلب فقط، وتُرسل إلى «مدار» ليحسب الخادم المسافة — لا يُحفظ الموقع في الصفحة */
+addEventListener('message',e=>{if(!fromApp(e))return;const m=e.data;if(!m||m.m!=='geo')return;const src=e.source,o=e.origin,rp=x=>{try{src.postMessage(Object.assign({madar:1},x),o)}catch(_){}};
+  if(!navigator.geolocation){rp({m:'geoe',err:'nogeo'});return}
+  navigator.geolocation.getCurrentPosition(p=>rp({m:'geoa',lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),er=>rp({m:'geoe',err:er&&er.code===1?'denied':er&&er.code===3?'timeout':'unavail'}),{enableHighAccuracy:true,timeout:20000,maximumAge:0})});
+</script>
 </body>
 </html>
