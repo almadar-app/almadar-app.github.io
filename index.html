@@ -87,6 +87,14 @@ footer .sec a{text-decoration:none}
   .cta{grid-template-columns:1fr}
   .fg{grid-template-columns:1fr 1fr}
 }
+.share{max-width:820px;margin:22px auto 0;background:#fff;border:1px solid #ebe7da;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.share b{font-size:15px}
+.share code{direction:ltr;background:#f3f1ea;border-radius:10px;padding:7px 12px;font:600 15px/1.2 ui-monospace,Consolas,monospace;color:var(--tl)}
+.sbtn{border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.sbtn.c{background:var(--tl);color:#fff}.sbtn.w{background:#1f9d55;color:#fff}.sbtn.o{background:#f3f1ea;color:var(--ink)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:#1d2b28;color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:700px){.share code{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -129,6 +137,13 @@ footer .sec a{text-decoration:none}
     </ul>
   </section>
 
+  <section class="share" aria-label="مشاركة الرابط">
+    <b>🔗 رابط «مدار»:</b><code id="lnk">almadar-app.github.io</code>
+    <button class="sbtn c" id="cp" type="button">📋 نسخ الرابط</button>
+    <a class="sbtn w" id="wa" href="#" target="_blank" rel="noopener">واتساب</a>
+    <button class="sbtn o" id="sh" type="button" hidden>📤 مشاركة</button>
+  </section>
+
   <section class="feat">
     <h3>ماذا يقدّم «مدار» لمدرستك؟</h3>
     <div class="fg">
@@ -142,6 +157,7 @@ footer .sec a{text-decoration:none}
   </section>
 </main>
 
+<div class="toast" id="tst"></div>
 <footer>
   <p>© 2026م — 1448هـ «مدار». جميع الحقوق محفوظة.</p>
   <p>فكرة وإشراف: أ. إبراهيم الغامدي</p>
@@ -154,7 +170,7 @@ footer .sec a{text-decoration:none}
   var $=function(q){return document.querySelector(q)}, $$=function(q){return [].slice.call(document.querySelectorAll(q))};
   var mob=window.matchMedia('(max-width:700px)');
   try{var m=/[?&]s=([pms])-([bg])/.exec(location.search);if(m){sel.s=m[1];sel.g=m[2]}}catch(e){}
-  function draw(){
+  var draw=function(){
     document.body.className=sel.g||'';
     $$('.gb').forEach(function(b){b.classList.toggle('on',b.dataset.g===sel.g)});
     $$('.sb').forEach(function(b){b.classList.toggle('on',b.dataset.s===sel.s)});
@@ -170,10 +186,20 @@ footer .sec a{text-decoration:none}
     var was=r.classList.contains('show');r.classList.add('show');
     try{history.replaceState(null,'','?s='+dp)}catch(e){}
     if(!was)setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'start'})},120);
-  }
+  };
+  try{mob.addEventListener('change',function(){draw()})}catch(e){}
+  /* نسخ الرابط ومشاركته: الرابط العام، أو رابط النسخة المختارة إن اختار الزائر */
+  var BASE='https://almadar-app.github.io/';
+  function link(){return sel.g&&sel.s?BASE+'?s='+sel.s+'-'+sel.g:BASE}
+  function msg(){return '«مدار» — منصة مدرستك في مدار واحد. شاهد الفيديو وجرّب النسخة التجريبية:\n'+link()}
+  function toast(t){var e=$('#tst');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},1800)}
+  function upd(){$('#lnk').textContent=link().replace('https://','').replace(/\/$/,'');$('#wa').href='https://wa.me/?text='+encodeURIComponent(msg())}
+  $('#cp').onclick=function(){var u=link();function old(){var t=document.createElement('textarea');t.value=u;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('✓ نُسخ الرابط')}catch(e){toast(u)}t.remove()}
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(function(){toast('✓ نُسخ الرابط')},old);else old()};
+  if(navigator.share){$('#sh').hidden=false;$('#sh').onclick=function(){navigator.share({title:'«مدار»',text:'«مدار» — منصة مدرستك في مدار واحد. شاهد الفيديو وجرّب النسخة التجريبية:',url:link()}).catch(function(){})}}
+  var _d=draw;draw=function(){_d();upd()};
   $$('.gb').forEach(function(b){b.onclick=function(){sel.g=b.dataset.g;draw()}});
   $$('.sb').forEach(function(b){b.onclick=function(){sel.s=b.dataset.s;draw()}});
-  try{mob.addEventListener('change',draw)}catch(e){}
   draw();
 })();
 </script>
