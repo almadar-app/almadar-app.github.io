@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>كنترول مدار</title>
+<meta name="theme-color" content="#0B4F43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كنترول مدار">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:#fff;
+  background:radial-gradient(900px 500px at 80% -10%,#1a6b5c 0,transparent 60%),linear-gradient(160deg,#0B4F43,#0e3b35);padding:24px}
+main{width:100%;max-width:420px;text-align:center}
+img{width:112px;height:112px;border-radius:28px;box-shadow:0 0 0 2px rgba(233,207,138,.5),0 18px 50px rgba(0,0,0,.35)}
+h1{font-family:"Reem Kufi",serif;font-size:34px;margin:16px 0 2px;color:#f3dc9c}
+.sub{margin:0 0 26px;color:#cfe3dc}
+.go{display:block;width:100%;border:0;border-radius:18px;padding:17px;font:inherit;font-size:20px;font-weight:700;color:#0e3b35;
+  background:linear-gradient(180deg,#f3dc9c,#c9a24a);box-shadow:0 12px 30px rgba(0,0,0,.25);cursor:pointer;text-decoration:none}
+.go:active{transform:scale(.98)}
+.card{margin-top:18px;background:rgba(255,255,255,.08);border:1px solid rgba(233,207,138,.25);border-radius:18px;padding:14px 16px;text-align:right;font-size:14.5px;color:#dceee8}
+.card b{color:#f3dc9c}
+.card ol{margin:6px 0 0;padding-inline-start:20px}
+.sec{margin-top:16px;font-size:12.5px;color:#a9c7be}
+.err{color:#ffd2d2}
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-512.png" alt="">
+  <h1>كنترول مدار</h1>
+  <p class="sub">لوحة مالك «شبكة مدار»: الطلبات والمدارس والدعم</p>
+  <a class="go" id="go" href="#" hidden>🔐 دخول الكنترول</a>
+  <p id="no" class="err" hidden>هذا الجهاز لم يُجهَّز بعد. افتح «رابط الإعداد» الذي أرسله لك المبرمج مرة واحدة فقط على هذا الجهاز.</p>
+  <div class="card" id="inst" hidden>
+    <b>ثبّته على جوالك كتطبيق:</b>
+    <ol id="steps"></ol>
+  </div>
+  <p class="sec">🔒 الدخول يبقى بكلمة المرور ورمز البريد كما هو. هذه الصفحة لا تحفظ كلمة المرور ولا أي بيانات.</p>
+</main>
+<script>
+(function(){
+  try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})}catch(e){}
+  /* رابط الكنترول لا يُكتب في هذا الملف العام: يأتي مرة واحدة من «رابط الإعداد» (بعد علامة #) ويُحفظ في هذا الجهاز فقط.
+     ولا يُقبل إلا رابط تطبيق Google Apps Script، فلا يمكن استغلال الصفحة لتحويل أحد إلى موقع آخر. */
+  var OK=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/, K='madar-hub-url', u='';
+  try{var h=new URLSearchParams(location.hash.slice(1)).get('u');if(h&&OK.test(h)){u=h;localStorage.setItem(K,h)}}catch(e){}
+  if(!u){try{var s=localStorage.getItem(K);if(s&&OK.test(s))u=s}catch(e){}}
+  var $=function(q){return document.querySelector(q)};
+  var app=false;try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+  if(!u){$('#no').hidden=false;return}
+  var go=$('#go');go.href=u;go.hidden=false;
+  if(!app){
+    var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    $('#steps').innerHTML=ios
+      ?'<li>افتح هذه الصفحة في <b>Safari</b>.</li><li>اضغط زر المشاركة <b>⬆︎</b> أسفل الشاشة.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</li>'
+      :'<li>افتح هذه الصفحة في <b>Chrome</b>.</li><li>اضغط القائمة <b>⋮</b> أعلى الشاشة.</li><li>اختر <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</li>';
+    $('#inst').hidden=false;
+  }else{
+    /* عند فتح التطبيق من الشاشة الرئيسية: انتقل إلى الكنترول مباشرة */
+    setTimeout(function(){location.href=u},350);
+  }
+})();
+</script>
+</body>
+</html>

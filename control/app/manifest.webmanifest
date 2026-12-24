@@ -1,0 +1,2 @@
+{"name":"كنترول شبكة مدار","short_name":"كنترول مدار","dir":"rtl","lang":"ar","start_url":"./","scope":"./","display":"standalone","background_color":"#0e3b35","theme_color":"#0B4F43",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
